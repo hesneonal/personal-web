@@ -10,11 +10,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit;
 }
 
-// 1. Konfigurasi Database (Ganti dengan kredensial cPanel/Hosting kamu)
-$db_host = 'localhost';
-$db_name = 'pwegpszr_personal-web';
-$db_user = 'pwegpszr_neonal';
-$db_pass = 'NeonalPlayinDBUSER25!';
+// 1. Muat konfigurasi dari file .env
+$envPath = __DIR__ . '/.env';
+if (file_exists($envPath)) {
+    $lines = file($envPath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+    foreach ($lines as $line) {
+        $line = trim($line);
+        if ($line === '' || strpos($line, '#') === 0) {
+            continue;
+        }
+        if (strpos($line, '=') !== false) {
+            list($key, $value) = explode('=', $line, 2);
+            $key = trim($key);
+            $value = trim($value, " \t\n\r\0\x0B\"'");
+            $_ENV[$key] = $value;
+        }
+    }
+}
+
+$db_host = $_ENV['DB_HOST'] ?? 'localhost';
+$db_name = $_ENV['DB_NAME'] ?? '';
+$db_user = $_ENV['DB_USER'] ?? '';
+$db_pass = $_ENV['DB_PASS'] ?? '';
 
 try {
     // Gunakan PDO untuk koneksi yang lebih aman (Prepared Statements)
