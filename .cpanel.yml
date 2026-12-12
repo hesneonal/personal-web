@@ -1,0 +1,6 @@
+---
+deployment:
+  tasks:
+    - export DEPLOYPATH=/home/pwegpszr/public_html/
+    - /bin/cp -R assets 404.html api.php index.html script.js style.css $DEPLOYPATH
+    - /bin/cp htaccess $DEPLOYPATH.htaccess
