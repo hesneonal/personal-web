@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <style>
+      .fav-bg { fill: #f8f7f4; }
+      .fav-stroke {
+        fill: none;
+        stroke: #c9622a;
+        stroke-width: 5.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+    </style>
+  </defs>
+
+  <rect class="fav-bg" x="0" y="0" width="64" height="64" rx="16"/>
+
+  <!-- Huruf N gaya sketch: sedikit bergelombang & tidak simetris sempurna,
+       meniru ketidaksempurnaan alami goresan tangan -->
+  <path class="fav-stroke" d="M 15.5 46.5 C 15.8 38, 16.5 26, 16.9 17.5" />
+  <path class="fav-stroke" d="M 16.5 18 C 25 27, 39 37, 47.3 46.3" />
+  <path class="fav-stroke" d="M 47.5 47 C 47.1 39, 47.9 26, 48.1 17" />
+
+  <!-- Titik aksen kecil, khas coretan tangan -->
+  <circle cx="51" cy="15" r="2.4" fill="#c9622a"/>
+</svg>

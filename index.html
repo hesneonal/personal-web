@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>neon — personal space</title>
+  <meta name="description" content="Personal space milik Fitrah Neonal — projects, musik, film, dan hal-hal kecil yang lagi dieksplorasi.">
+
+  <!-- FAVICON -->
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/favicon-180.png">
+
+  <!-- OPEN GRAPH (preview saat link di-share ke WhatsApp/Discord/Twitter/dll) -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="neonal. — personal space">
+  <meta property="og:description" content="Projects, musik, film, dan hal-hal kecil yang lagi dieksplorasi.">
+  <meta property="og:image" content="https://neonal.my.id/assets/og-image.jpg">
+  <meta property="og:url" content="https://neonal.my.id">
+  <meta property="og:site_name" content="neonal.">
+
+  <!-- Twitter Card (fallback khusus platform X/Twitter, tapi juga dibaca beberapa app lain) -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="neonal. — personal space">
+  <meta name="twitter:description" content="Projects, musik, film, dan hal-hal kecil yang lagi dieksplorasi.">
+  <meta name="twitter:image" content="https://neonal.my.id/assets/og-image.jpg">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- INTERACTIVE GLOWING DOT GRID CANVAS -->
+<canvas id="dot-grid"></canvas>
+
+<!-- AURORA BACKGROUND -->
+<div class="aurora" aria-hidden="true">
+  <div class="aurora-blob aurora-blob-1"></div>
+  <div class="aurora-blob aurora-blob-2"></div>
+  <div class="aurora-blob aurora-blob-3"></div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a href="#home" class="nav-logo">neonal.</a>
+  <div class="nav-right">
+    <ul class="nav-links">
+      <li><a href="#now">now</a></li>
+      <li><a href="#projects">projects</a></li>
+      <li><a href="#musik">musik</a></li>
+      <li><a href="#games">game</a></li>
+      <li><a href="#film">film</a></li>
+      <li><a href="#ideas">ideas</a></li>
+      <li><a href="#guestbook">guestbook</a></li>
+      <li><a href="#contact">contact</a></li>
+    </ul>
+    <button class="sky-toggle" id="sky-toggle" aria-label="toggle dark mode" title="tiup untuk gelap!">
+      <span class="sky-scene">
+        <span class="sky-sun">
+          <span class="sun-core"></span>
+          <span class="sun-ray"></span>
+          <span class="sun-ray"></span>
+          <span class="sun-ray"></span>
+          <span class="sun-ray"></span>
+          <span class="sun-ray"></span>
+          <span class="sun-ray"></span>
+        </span>
+        <span class="sky-moon">🌙</span>
+        <span class="sky-star s1">·</span>
+        <span class="sky-star s2">·</span>
+        <span class="sky-star s3">·</span>
+        <span class="sky-star s4">·</span>
+        <span class="sky-star s5">·</span>
+      </span>
+    </button>
+    <button class="hamburger" id="hamburger" aria-label="buka menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobile-menu">
+  <ul>
+    <li><a href="#now">now</a></li>
+    <li><a href="#projects">projects</a></li>
+    <li><a href="#musik">musik</a></li>
+    <li><a href="#games">game</a></li>
+    <li><a href="#film">film</a></li>
+    <li><a href="#ideas">ideas</a></li>
+    <li><a href="#guestbook">guestbook</a></li>
+    <li><a href="#contact">contact</a></li>
+  </ul>
+</div>
+<div class="mobile-overlay" id="mobile-overlay"></div>
+
+<!-- MAIN -->
+<main>
+
+  <!-- HERO (SPLIT LAYOUT) -->
+  <section id="home" class="hero-split">
+    <!-- KIRI: Profil -->
+    <div class="hero-left">
+      <div class="hero-badge-row">
+        <button class="hero-avatar" id="avatar-trigger" aria-label="Perbesar foto profil">
+          <img src="assets/avatar.jpg" alt="" class="hero-avatar-img" onerror="this.style.display='none'; this.parentElement.classList.add('hero-avatar-fallback');">
+        </button>
+        <p class="hero-eyebrow">personal space</p>
+      </div>
+      <h1 class="hero-name">
+        <span class="greeting-wrapper">
+          <span id="greeting-text" class="greeting-text">halo</span>
+        </span>,<br>aku <em>Fitrah Neonal</em>.
+      </h1>
+      <p class="hero-bio">
+        Seorang <strong>remaja</strong> yang baru saja menginjak 20 tahun, suka eksplorasi ide-ide kecil dan hal-hal baru yang bikin orang bilang "oh iya ya, kenapa nggak dari dulu".
+      </p>
+      <div class="hero-status">
+        <span class="status-dot"></span>
+        <span class="status-text">open to collaborate</span>
+      </div>
+      <div class="hero-links">
+        <a href="#contact" class="btn btn-primary">say hello →</a>
+        <a href="#now" class="btn btn-ghost">what i'm doing</a>
+      </div>
+    </div>
+
+    <!-- KANAN: Featured Projects -->
+    <div class="hero-right reveal">
+      <div class="featured-header">
+        <div class="featured-title">featured projects</div>
+        <a href="#projects" class="featured-view-all">lihat semua</a>
+      </div>
+      <div class="deck-wrap" id="deck-wrap">
+        <div class="deck-card" data-index="0">
+          <a href="https://t.me/anonyneo_bot" class="featured-card">
+            <span class="featured-card-index">01</span>
+            <div class="featured-card-body">
+              <div class="featured-card-top">
+                <span class="featured-card-name">Anonyneo Bot</span>
+                <span class="tag tag-active">aktif</span>
+              </div>
+              <div class="featured-card-desc">lagi nyoba bikin bot di Telegram, chat anonymous. 90+ pengunjung.</div>
+            </div>
+            <span class="featured-card-arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
+        <div class="deck-card" data-index="1">
+          <a href="https://s.neonal.my.id" class="featured-card">
+            <span class="featured-card-index">02</span>
+            <div class="featured-card-body">
+              <div class="featured-card-top">
+                <span class="featured-card-name">URL Shortener</span>
+                <span class="tag tag-active">aktif</span>
+              </div>
+              <div class="featured-card-desc">pendekin url panjang lo</div>
+            </div>
+            <span class="featured-card-arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
+        <div class="deck-card" data-index="2">
+          <a href="https://drop.neonal.my.id" class="featured-card">
+            <span class="featured-card-index">03</span>
+            <div class="featured-card-body">
+              <div class="featured-card-top">
+                <span class="featured-card-name">File Drop</span>
+                <span class="tag tag-active">aktif</span>
+              </div>
+              <div class="featured-card-desc">Share file online lewat browser. gampang dan simpel pakainya.</div>
+            </div>
+            <span class="featured-card-arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
+        <div class="deck-card" data-index="3">
+          <a href="https://github.com/FitrahNeonal/Roadmap.sh-Projects" class="featured-card">
+            <span class="featured-card-index">04</span>
+            <div class="featured-card-body">
+              <div class="featured-card-top">
+                <span class="featured-card-name">roadmap.sh</span>
+                <span class="tag">aktif</span>
+              </div>
+              <div class="featured-card-desc">ngerjain challange di website roadmap.sh</div>
+            </div>
+            <span class="featured-card-arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="deck-hint">
+        <span class="deck-hint-icon" aria-hidden="true">↔</span>
+        geser untuk lihat project lain
+      </div>
+    </div>
+  </section>
+
+  <!-- LIGHTBOX AVATAR -->
+  <div class="avatar-lightbox" id="avatar-lightbox" aria-hidden="true">
+    <img src="assets/avatar.jpg" alt="Foto profil Fitrah Neonal" class="avatar-lightbox-img" id="avatar-lightbox-img">
+  </div>
+
+  <!-- NOW -->
+  <section id="now">
+    <div class="section-label">now</div>
+    <div class="now-grid reveal-group">
+      <div class="now-item">
+        <div class="now-icon">⚡</div>
+        <div>
+          <div class="now-label">sedang ngerjain</div>
+          <div class="now-content">Sebuah project-project kecil, dan juga dari raodmap.sh</div>
+          <div class="now-sub">target: selesai sebelum kelupaan lagi</div>
+        </div>
+      </div>
+      <div class="now-item">
+        <div class="now-icon">📖</div>
+        <div>
+          <div class="now-label">sedang baca</div>
+          <div class="now-content">Komik</div>
+          <div class="now-sub">manhwa dan belakangan ini sedang membaca novel <i>Shadow Slave</i></div>
+        </div>
+      </div>
+      <div class="now-item">
+        <div class="now-icon">🎧</div>
+        <div>
+          <div class="now-label">lagi dengerin</div>
+          <div class="now-content">Joji, Rex Orange County, Daniel Caesar, Coldplay, Frank Ocean, ...</div>
+          <div class="now-sub">TEST DRIVE, Untitled, Rearange My World, Sparks, ...</div>
+        </div>
+      </div>
+      <div class="now-item">
+        <div class="now-icon">🌱</div>
+        <div>
+          <div class="now-label">lagi belajar</div>
+          <div class="now-content">Makan</div>
+          <div class="now-sub">Dan tidur</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section id="projects">
+    <div class="section-label">all projects</div>
+    <div class="projects-list reveal-group">
+      <a href="https://t.me/anonyneo_bot" class="project-item">
+        <div class="project-info">
+          <div class="project-name">Anonymous Bot #1</div>
+          <div class="project-desc">lagi nyoba bikin bot di Telegram, chat anonymous</div>
+        </div>
+        <div class="project-right">
+          <span class="tag tag-active">aktif</span>
+          <span class="project-arrow">↗</span>
+        </div>
+      </a>
+      <a href="https://s.neonal.my.id" class="project-item">
+        <div class="project-info">
+          <div class="project-name">URL Shortener #2</div>
+          <div class="project-desc">bikin url panjang jadi pendek, bisa custom url juga</div>
+        </div>
+        <div class="project-right">
+          <span class="tag tag-active">aktif</span>
+          <span class="project-arrow">↗</span>
+        </div>
+      </a>
+      <a href="https://drop.neonal.my.id" class="project-item">
+        <div class="project-info">
+          <div class="project-name">File Drop #3</div>
+          <div class="project-desc">Share file online lewat browser. gampang dan simpel pakainya.</div>
+        </div>
+        <div class="project-right">
+          <span class="tag tag-active">aktif</span>
+          <span class="project-arrow">↗</span>
+        </div>
+      </a>
+      <a href="https://github.com/FitrahNeonal/Roadmap.sh-Projects" class="project-item">
+        <div class="project-info">
+          <div class="project-name">roadmap.sh #4</div>
+          <div class="project-desc">ngerjain challange di website roadmap.sh</div>
+        </div>
+        <div class="project-right">
+          <span class="tag">aktif</span>
+          <span class="project-arrow">↗</span>
+        </div>
+      </a>
+      <a href="https://github.com/FitrahNeonal/PBO-TA-APOTIK-2400018168-Fitrah-Neonal" class="project-item">
+        <div class="project-info">
+          <div class="project-name">Sistem Aplikasi Apotik #5</div>
+          <div class="project-desc">Tugas kuliah, matakuliah Alpro, SData, dan PBO</div>
+        </div>
+        <div class="project-right">
+          <span class="tag">selesai</span>
+          <span class="project-arrow">↗</span>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <!-- MUSIK (horizontal auto-scroll ke kiri, bisa di-drag/scroll manual) -->
+  <section id="musik">
+    <div class="section-label">music albums i recently listened to</div>
+    <div class="shelf-track-wrap reveal">
+      <div class="shelf-track shelf-track-left">
+        <div class="shelf-card">
+          <div class="shelf-art" style="background:#f5ede3;">
+            <div class="shelf-art-bg">♪</div>
+            <div class="shelf-art-label">🎵</div>
+          </div>
+          <div class="shelf-info">
+            <div class="shelf-title">Parachutes</div>
+            <div class="shelf-sub">Coldplay</div>
+          </div>
+        </div>
+        <div class="shelf-card">
+          <div class="shelf-art" style="background:#e8edf5;">
+            <div class="shelf-art-bg">♫</div>
+            <div class="shelf-art-label">🎸</div>
+          </div>
+          <div class="shelf-info">
+            <div class="shelf-title">Nectar</div>
+            <div class="shelf-sub">Joji</div>
+          </div>
+        </div>
+        <div class="shelf-card">
+          <div class="shelf-art" style="background:#edf5e8;">
+            <div class="shelf-art-bg">♩</div>
+            <div class="shelf-art-label">🎹</div>
+          </div>
+          <div class="shelf-info">
+            <div class="shelf-title">Apricot Princess</div>
+            <div class="shelf-sub">Rex Orange County</div>
+          </div>
+        </div>
+        <div class="shelf-card">
+          <div class="shelf-art" style="background:#f5e8f0;">
+            <div class="shelf-art-bg">♬</div>
+            <div class="shelf-art-label">🎤</div>
+          </div>
+          <div class="shelf-info">
+            <div class="shelf-title">Ballads 1</div>
+            <div class="shelf-sub">Joji</div>
+          </div>
+        </div>
+        <div class="shelf-card">
+          <div class="shelf-art" style="background:#f5f0e8;">
+            <div class="shelf-art-bg">♪</div>
+            <div class="shelf-art-label">🥁</div>
+          </div>
+          <div class="shelf-info">
+            <div class="shelf-title">Son Of Spergy</div>
+            <div class="shelf-sub">Daniel Caesar</div>
+          </div>
+        </div>
+        <div class="shelf-card">
+          <div class="shelf-art" style="background:#e8f5f5;">
+            <div class="shelf-art-bg">♫</div>
+            <div class="shelf-art-label">🎺</div>
+          </div>
+          <div class="shelf-info">
+            <div class="shelf-title">Blonde</div>
+            <div class="shelf-sub">Frank Ocean</div>
+          </div>
+        </div>
+      </div>
+      <!-- Set duplikat (aria-hidden) supaya animasi loop terlihat mulus tanpa jeda -->
+      <div class="shelf-track shelf-track-left" aria-hidden="true">
+        <div class="shelf-card">
+          <div class="shelf-art" style="background:#f5ede3;">
+            <div class="shelf-art-bg">♪</div>
+            <div class="shelf-art-label">🎵</div>
+          </div>
+          <div class="shelf-info">
+            <div class="shelf-title">Parachutes</div>
+            <div class="shelf-sub">Coldplay</div>
+          </div>
+        </div>
+        <div class="shelf-card">
+          <div class="shelf-art" style="background:#e8edf5;">
+            <div class="shelf-art-bg">♫</div>
+            <div class="shelf-art-label">🎸</div>
+          </div>
+          <div class="shelf-info">
+            <div class="shelf-title">Nectar</div>
+            <div class="shelf-sub">Joji</div>
+          </div>
+        </div>
+        <div class="shelf-card">
+          <div class="shelf-art" style="background:#edf5e8;">
+            <div class="shelf-art-bg">♩</div>
+            <div class="shelf-art-label">🎹</div>
+          </div>
+          <div class="shelf-info">
+            <div class="shelf-title">Apricot Princess</div>
+            <div class="shelf-sub">Rex Orange County</div>
+          </div>
+        </div>
+        <div class="shelf-card">
+          <div class="shelf-art" style="background:#f5e8f0;">
+            <div class="shelf-art-bg">♬</div>
+            <div class="shelf-art-label">🎤</div>
+          </div>
+          <div class="shelf-info">
+            <div class="shelf-title">Ballads 1</div>
+            <div class="shelf-sub">Joji</div>
+          </div>
+        </div>
+        <div class="shelf-card">
+          <div class="shelf-art" style="background:#f5f0e8;">
+            <div class="shelf-art-bg">♪</div>
+            <div class="shelf-art-label">🥁</div>
+          </div>
+          <div class="shelf-info">
+            <div class="shelf-title">Son Of Spergy</div>
+            <div class="shelf-sub">Daniel Caesar</div>
+          </div>
+        </div>
+        <div class="shelf-card">
+          <div class="shelf-art" style="background:#e8f5f5;">
+            <div class="shelf-art-bg">♫</div>
+            <div class="shelf-art-label">🎺</div>
+          </div>
+          <div class="shelf-info">
+            <div class="shelf-title">Blonde</div>
+            <div class="shelf-sub">Frank Ocean</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+<!-- GAMES (horizontal auto-scroll ke kanan, bisa di-drag/scroll manual) -->
+<section id="games">
+  <div class="section-label">games i recently played</div>
+  <div class="shelf-track-wrap reveal">
+    <div class="shelf-track shelf-track-right">
+      <a href="https://www.roblox.com/id/users/7186436703/profile" target="_blank" rel="noopener noreferrer" class="shelf-card">
+        <div class="shelf-art">
+          <img src="assets/roblox.png" alt="Roblox" class="shelf-art-img">
+        </div>
+        <div class="shelf-info">
+          <div class="shelf-title">Roblox</div>
+          <div class="shelf-sub">VaannGogh</div>
+        </div>
+      </a>
+      <div class="shelf-card">
+        <div class="shelf-art">
+          <img src="assets/ml.jpe" alt="Mobile Legends" class="shelf-art-img">
+        </div>
+        <div class="shelf-info">
+          <div class="shelf-title">Mobile Legends</div>
+          <div class="shelf-sub">onellizaa</div>
+        </div>
+      </div>
+      <a href="https://steamcommunity.com/profiles/76561199760209748/" target="_blank" rel="noopener noreferrer" class="shelf-card">
+        <div class="shelf-art">
+          <img src="assets/steam.jpe" alt="Steam" class="shelf-art-img">
+        </div>
+        <div class="shelf-info">
+          <div class="shelf-title">Steam</div>
+          <div class="shelf-sub">Van Gogh</div>
+        </div>
+      </a>
+    </div>
+    <!-- Set duplikat (aria-hidden) supaya animasi loop terlihat mulus tanpa jeda -->
+    <div class="shelf-track shelf-track-right" aria-hidden="true">
+      <a href="https://www.roblox.com/id/users/7186436703/profile" target="_blank" rel="noopener noreferrer" class="shelf-card" tabindex="-1">
+        <div class="shelf-art">
+          <img src="assets/roblox.png" alt="" class="shelf-art-img">
+        </div>
+        <div class="shelf-info">
+          <div class="shelf-title">Roblox</div>
+          <div class="shelf-sub">VaannGogh</div>
+        </div>
+      </a>
+      <div class="shelf-card">
+        <div class="shelf-art">
+          <img src="assets/ml.jpe" alt="" class="shelf-art-img">
+        </div>
+        <div class="shelf-info">
+          <div class="shelf-title">Mobile Legends</div>
+          <div class="shelf-sub">onellizaa</div>
+        </div>
+      </div>
+      <a href="https://steamcommunity.com/profiles/76561199760209748/" target="_blank" rel="noopener noreferrer" class="shelf-card" tabindex="-1">
+        <div class="shelf-art">
+          <img src="assets/steam.jpe" alt="" class="shelf-art-img">
+        </div>
+        <div class="shelf-info">
+          <div class="shelf-title">Steam</div>
+          <div class="shelf-sub">Van Gogh</div>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+  <!-- FILM (horizontal auto-scroll ke kiri, bisa di-drag/scroll manual) -->
+  <section id="film">
+    <div class="section-label">films &amp; series i recently watched</div>
+    <div class="shelf-track-wrap reveal">
+      <div class="shelf-track shelf-track-left">
+        <div class="shelf-card">
+          <div class="shelf-art" style="background:#f0e8f5;">
+            <div class="shelf-art-bg">🎬</div>
+            <div class="shelf-art-label">🎞</div>
+          </div>
+          <div class="shelf-info">
+            <div class="shelf-title">MARVEL</div>
+            <div class="shelf-sub">marvel's movies</div>
+          </div>
+        </div>
+        <div class="shelf-card">
+          <div class="shelf-art" style="background:#e8f0f5;">
+            <div class="shelf-art-bg">🎬</div>
+            <div class="shelf-art-label">📽</div>
+          </div>
+          <div class="shelf-info">
+            <div class="shelf-title">Dead Poets Society</div>
+            <div class="shelf-sub">1989 · Komedi/Drama</div>
+          </div>
+        </div>
+        <div class="shelf-card">
+          <div class="shelf-art" style="background:#f5ece8;">
+            <div class="shelf-art-bg">🎬</div>
+            <div class="shelf-art-label">🎥</div>
+          </div>
+          <div class="shelf-info">
+            <div class="shelf-title">La La Land</div>
+            <div class="shelf-sub">2016 · Musical</div>
+          </div>
+        </div>
+        <div class="shelf-card">
+          <div class="shelf-art" style="background:#eef5e8;">
+            <div class="shelf-art-bg">🎬</div>
+            <div class="shelf-art-label">📺</div>
+          </div>
+          <div class="shelf-info">
+            <div class="shelf-title">Moon Knight</div>
+            <div class="shelf-sub">2022 · Thriller</div>
+          </div>
+        </div>
+        <div class="shelf-card">
+          <div class="shelf-art" style="background:#e8f5ee;">
+            <div class="shelf-art-bg">🎬</div>
+            <div class="shelf-art-label">🎬</div>
+          </div>
+          <div class="shelf-info">
+            <div class="shelf-title">10 Things I Hate About You</div>
+            <div class="shelf-sub">1999 · Comedy/Romance</div>
+          </div>
+        </div>
+        <div class="shelf-card">
+          <div class="shelf-art" style="background:#f5f5e8;">
+            <div class="shelf-art-bg">🎬</div>
+            <div class="shelf-art-label">🍿</div>
+          </div>
+          <div class="shelf-info">
+            <div class="shelf-title">The Prestige</div>
+            <div class="shelf-sub">2006 · Thriller</div>
+          </div>
+        </div>
+      </div>
+      <!-- Set duplikat (aria-hidden) supaya animasi loop terlihat mulus tanpa jeda -->
+      <div class="shelf-track shelf-track-left" aria-hidden="true">
+        <div class="shelf-card">
+          <div class="shelf-art" style="background:#f0e8f5;">
+            <div class="shelf-art-bg">🎬</div>
+            <div class="shelf-art-label">🎞</div>
+          </div>
+          <div class="shelf-info">
+            <div class="shelf-title">MARVEL</div>
+            <div class="shelf-sub">marvel's movies</div>
+          </div>
+        </div>
+        <div class="shelf-card">
+          <div class="shelf-art" style="background:#e8f0f5;">
+            <div class="shelf-art-bg">🎬</div>
+            <div class="shelf-art-label">📽</div>
+          </div>
+          <div class="shelf-info">
+            <div class="shelf-title">Dead Poets Society</div>
+            <div class="shelf-sub">1989 · Komedi/Drama</div>
+          </div>
+        </div>
+        <div class="shelf-card">
+          <div class="shelf-art" style="background:#f5ece8;">
+            <div class="shelf-art-bg">🎬</div>
+            <div class="shelf-art-label">🎥</div>
+          </div>
+          <div class="shelf-info">
+            <div class="shelf-title">La La Land</div>
+            <div class="shelf-sub">2016 · Musical</div>
+          </div>
+        </div>
+        <div class="shelf-card">
+          <div class="shelf-art" style="background:#eef5e8;">
+            <div class="shelf-art-bg">🎬</div>
+            <div class="shelf-art-label">📺</div>
+          </div>
+          <div class="shelf-info">
+            <div class="shelf-title">Moon Knight</div>
+            <div class="shelf-sub">2022 · Thriller</div>
+          </div>
+        </div>
+        <div class="shelf-card">
+          <div class="shelf-art" style="background:#e8f5ee;">
+            <div class="shelf-art-bg">🎬</div>
+            <div class="shelf-art-label">🎬</div>
+          </div>
+          <div class="shelf-info">
+            <div class="shelf-title">10 Things I Hate About You</div>
+            <div class="shelf-sub">1999 · Comedy/Romance</div>
+          </div>
+        </div>
+        <div class="shelf-card">
+          <div class="shelf-art" style="background:#f5f5e8;">
+            <div class="shelf-art-bg">🎬</div>
+            <div class="shelf-art-label">🍿</div>
+          </div>
+          <div class="shelf-info">
+            <div class="shelf-title">The Prestige</div>
+            <div class="shelf-sub">2006 · Thriller</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- IDEAS -->
+  <section id="ideas">
+    <div class="section-label">ideas &amp; thoughts</div>
+    <div class="ideas-list reveal-group">
+      <div class="idea-item">
+        <p>As a overthinker, i got a lot of things going in mind.</p>
+        <div class="idea-tag">Mind</div>
+      </div>
+      <div class="idea-item">
+        <p>Pantang nikah sebelum punya tempat tinggal.</p>
+        <div class="idea-tag">Thoughts</div>
+      </div>
+      <div class="idea-item">
+        <p>Indonesia rusak, bener kabur aja dulu.</p>
+        <div class="idea-tag">jack owi</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GUESTBOOK -->
+  <section id="guestbook">
+    <div class="section-label">guestbook</div>
+    <div class="guestbook-wrap reveal">
+      <div class="guestbook-form">
+        <input type="text" id="gb-name" placeholder="nama kamu" maxlength="40" />
+        <textarea id="gb-message" placeholder="tinggalkan pesan..." maxlength="280" rows="3"></textarea>
+        <div class="guestbook-form-footer">
+          <span id="gb-char">280 karakter tersisa</span>
+          <button class="btn btn-primary" id="gb-submit">kirim →</button>
+        </div>
+        <p id="gb-status"></p>
+      </div>
+      <div class="guestbook-entries" id="gb-entries">
+        <div class="gb-loading">memuat pesan...</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="section-label">contact</div>
+    <div class="contact-block reveal">
+      <p>
+        Kamu bisa reach out lewat email atau media sosial di bawah. Terbuka untuk ngobrol tentang apa pun — project, kolaborasi, atau sekadar halo.
+      </p>
+      <div class="contact-links">
+        <a href="https://mail.google.com/mail/?view=cm&fs=1&to=fitrah@neonal.my.id" target="_blank" class="btn btn-primary">email aku →</a>
+        <a href="https://www.instagram.com/opqstfu" class="btn btn-ghost">instagram</a>
+        <a href="https://t.me/opqstfu" class="btn btn-ghost">telegram</a>
+        <a href="https://github.com/FitrahNeonal" class="btn btn-ghost">github</a>
+        <a href="https://www.linkedin.com/in/fitrah-neonal-7512382b6/" class="btn btn-ghost">linkedin</a>
+        <a href="https://discord.com/users/715134225812291666" class="btn btn-ghost">discord</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p>dibuat dengan niat gabut &amp; sedikit kopi — since <span>Februari 2026</span></p>
+  <p class="footer-updated">terakhir diupdate: <span id="last-updated"></span></p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
