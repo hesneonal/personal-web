@@ -1,5 +1,9 @@
 ErrorDocument 404 /404.html
 
+<FilesMatch "^\.env">
+    Require all denied
+</FilesMatch>
+
 # php -- BEGIN cPanel-generated handler, do not edit
 # Set the “ea-php84” package as the default “PHP” programming language.
 <IfModule mime_module>
