@@ -448,8 +448,7 @@ document.getElementById('gb-submit').addEventListener('click', gbSubmit);
 gbLoad();
 
 // ── LAST UPDATED ──
-const LAST_UPDATED = '2026-07-26';
-const d = new Date(LAST_UPDATED);
+const d = new Date(document.lastModified);
 document.getElementById('last-updated').textContent =
   d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
 
