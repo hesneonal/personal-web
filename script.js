@@ -473,3 +473,23 @@ skyBtn.addEventListener('click', () => {
     localStorage.setItem('dark', 'false');
   }
 });
+
+
+// ── MUSIK DARI SPOTIFY (recently played, fallback kartu statis) ──
+(function loadSpotifyAlbums() {
+  const track = document.getElementById('musik-track');
+  if (!track) return;
+  fetch('spotify.php').then(r => r.ok ? r.json() : Promise.reject()).then(albums => {
+    if (!Array.isArray(albums) || !albums.length) return;
+    const card = a => `<a class="shelf-card" href="${a.url}" target="_blank" rel="noopener">
+      <div class="shelf-art"><img src="${a.image}" alt="" loading="lazy"></div>
+      <div class="shelf-info"><div class="shelf-title"></div><div class="shelf-sub"></div></div></a>`;
+    track.innerHTML = albums.map(card).join('') + albums.map(card).join('');
+    track.querySelectorAll('.shelf-card').forEach((el, i) => {
+      const a = albums[i % albums.length];
+      el.querySelector('.shelf-title').textContent = a.album;
+      el.querySelector('.shelf-sub').textContent = a.artist;
+      if (i >= albums.length) el.setAttribute('aria-hidden', 'true');
+    });
+  }).catch(() => {});
+})();
