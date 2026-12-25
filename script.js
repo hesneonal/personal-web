@@ -464,6 +464,19 @@ skyBtn.addEventListener('click', () => {
   if (!isDark) {
     skyBtn.classList.add('blowing');
     setTimeout(() => {
+      skyBtn.classList.remove('blowing');
+      body.classList.add('dark');
+      localStorage.setItem('dark', 'true');
+    }, 420);
+  } else {
+    body.classList.remove('dark');
+    localStorage.setItem('dark', 'false');
+  }
+});
+
+
+// ── SHELF LIVE: musik dari stats.fm, film dari Letterboxd (fallback kartu statis) ──
+(function loadShelves() {
   const loadShelf = (id, url, titleKey, subKey) => {
     const track = document.getElementById(id);
     if (!track) return;
