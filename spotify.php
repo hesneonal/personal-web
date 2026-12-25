@@ -1,7 +1,7 @@
 <?php
-// spotify.php — album terakhir yang diputar, via Last.fm (scrobble dari Spotify).
-// Spotify Web API sekarang butuh Premium untuk pemilik app, Last.fm gratis.
-// Kredensial di .env: LASTFM_API_KEY, LASTFM_USER.
+// spotify.php — album terakhir yang diputar, via ListenBrainz (scrobble dari Spotify).
+// Spotify Web API butuh Premium dan Last.fm API butuh Pro; ListenBrainz gratis, baca tanpa key.
+// Konfigurasi di .env: LISTENBRAINZ_USER
 
 header('Content-Type: application/json');
 $env = [];
@@ -19,37 +19,33 @@ if (file_exists($cacheFile) && time() - filemtime($cacheFile) < 1800) {
     echo file_get_contents($cacheFile);
     exit;
 }
-if (empty($env['LASTFM_API_KEY']) || empty($env['LASTFM_USER'])) {
+if (empty($env['LISTENBRAINZ_USER'])) {
     http_response_code(503);
-    echo json_encode(['error' => 'Last.fm belum dikonfigurasi.']);
+    echo json_encode(['error' => 'ListenBrainz belum dikonfigurasi.']);
     exit;
 }
-$url = 'https://ws.audioscrobbler.com/2.0/?' . http_build_query([
-    'method' => 'user.getrecenttracks', 'user' => $env['LASTFM_USER'],
-    'api_key' => $env['LASTFM_API_KEY'], 'format' => 'json', 'limit' => 50,
-]);
-$ch = curl_init($url);
-curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15]);
+$user = urlencode($env['LISTENBRAINZ_USER']);
+$ch = curl_init("https://api.listenbrainz.org/1/user/$user/listens?count=50");
+curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15,
+    CURLOPT_HTTPHEADER => ['User-Agent: neonal.my.id (personal website)']]);
 $data = json_decode(curl_exec($ch), true);
 curl_close($ch);
 $albums = []; $seen = [];
-foreach ($data['recenttracks']['track'] ?? [] as $t) {
-    $album = $t['album']['#text'] ?? '';
-    $artist = $t['artist']['#text'] ?? '';
+foreach ($data['payload']['listens'] ?? [] as $l) {
+    $m = $l['track_metadata'] ?? [];
+    $album = $m['release_name'] ?? '';
+    $artist = $m['artist_name'] ?? '';
     if (!$album || isset($seen[$album . '|' . $artist])) continue;
     $seen[$album . '|' . $artist] = true;
-    $image = '';
-    foreach ($t['image'] ?? [] as $img) {
-        if (($img['size'] ?? '') === 'extralarge') $image = $img['#text'];
-    }
-    if (!$image && !empty($t['image'])) $image = end($t['image'])['#text'];
-    $albums[] = ['album' => $album, 'artist' => $artist, 'image' => $image,
-        'url' => 'https://www.last.fm/music/' . urlencode($artist) . '/' . urlencode($album)];
+    $mbid = $m['mbid_mapping']['caa_release_mbid'] ?? ($m['additional_info']['release_mbid'] ?? '');
+    $albums[] = ['album' => $album, 'artist' => $artist,
+        'image' => $mbid ? "https://coverartarchive.org/release/$mbid/front-500" : '',
+        'url' => "https://listenbrainz.org/user/$user/"];
     if (count($albums) >= 12) break;
 }
 if (!$albums) {
     http_response_code(502);
-    echo json_encode(['error' => 'Tidak ada data Last.fm.']);
+    echo json_encode(['error' => 'Tidak ada data ListenBrainz.']);
     exit;
 }
 $out = json_encode($albums);
