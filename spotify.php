@@ -1,7 +1,6 @@
 <?php
-// spotify.php — album yang lagi sering diputar, via stats.fm (profil publik, tanpa key).
-// Spotify API butuh Premium, Last.fm API butuh Pro, importer ListenBrainz tidak jalan.
-// Konfigurasi di .env: STATSFM_USER (id atau customId dari URL stats.fm/user/<id>)
+// spotify.php — rak musik: setengah album dari recent play, setengah top album,
+// via stats.fm (profil publik, tanpa key). Konfigurasi di .env: STATSFM_USER
 
 header('Content-Type: application/json');
 $env = [];
@@ -15,7 +14,7 @@ if (file_exists($envPath)) {
     }
 }
 $cacheFile = __DIR__ . '/spotify_cache.json';
-if (file_exists($cacheFile) && time() - filemtime($cacheFile) < 1800) {
+if (file_exists($cacheFile) && time() - filemtime($cacheFile) < 900) {
     echo file_get_contents($cacheFile);
     exit;
 }
@@ -34,30 +33,27 @@ function getJson($url) {
     return $data;
 }
 $albums = []; $seen = [];
+$add = function ($name, $artist, $image) use (&$albums, &$seen, $user) {
+    if (!$name || isset($seen[$name . '|' . $artist])) return false;
+    $seen[$name . '|' . $artist] = true;
+    $albums[] = ['album' => $name, 'artist' => $artist, 'image' => $image,
+        'url' => "https://stats.fm/user/$user"];
+    return true;
+};
+// Setengah pertama: album dari recent play (6)
+$recent = getJson("https://api.stats.fm/api/v1/users/$user/streams/recent");
+$n = 0;
+foreach ($recent['items'] ?? [] as $item) {
+    $t = $item['track'] ?? $item;
+    $a = $t['albums'][0] ?? [];
+    if ($add($a['name'] ?? '', $t['artists'][0]['name'] ?? '', $a['image'] ?? '') && ++$n >= 6) break;
+}
+// Setengah kedua: top album 4 minggu terakhir, sampai total 12
 $top = getJson("https://api.stats.fm/api/v1/users/$user/top/albums?range=weeks&limit=24");
 foreach ($top['items'] ?? [] as $item) {
     $a = $item['album'] ?? $item;
-    $name = $a['name'] ?? '';
-    $artist = $a['artists'][0]['name'] ?? '';
-    if (!$name || isset($seen[$name . '|' . $artist])) continue;
-    $seen[$name . '|' . $artist] = true;
-    $albums[] = ['album' => $name, 'artist' => $artist, 'image' => $a['image'] ?? '',
-        'url' => "https://stats.fm/user/$user"];
+    $add($a['name'] ?? '', $a['artists'][0]['name'] ?? '', $a['image'] ?? '');
     if (count($albums) >= 12) break;
-}
-if (!$albums) {
-    $recent = getJson("https://api.stats.fm/api/v1/users/$user/streams/recent");
-    foreach ($recent['items'] ?? [] as $item) {
-        $t = $item['track'] ?? $item;
-        $a = $t['albums'][0] ?? [];
-        $name = $a['name'] ?? '';
-        $artist = $t['artists'][0]['name'] ?? '';
-        if (!$name || isset($seen[$name . '|' . $artist])) continue;
-        $seen[$name . '|' . $artist] = true;
-        $albums[] = ['album' => $name, 'artist' => $artist, 'image' => $a['image'] ?? '',
-            'url' => "https://stats.fm/user/$user"];
-        if (count($albums) >= 12) break;
-    }
 }
 if (!$albums) {
     http_response_code(502);
