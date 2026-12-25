@@ -1,7 +1,7 @@
 <?php
-// spotify.php — album terakhir yang diputar, via ListenBrainz (scrobble dari Spotify).
-// Spotify Web API butuh Premium dan Last.fm API butuh Pro; ListenBrainz gratis, baca tanpa key.
-// Konfigurasi di .env: LISTENBRAINZ_USER
+// spotify.php — album yang lagi sering diputar, via stats.fm (profil publik, tanpa key).
+// Spotify API butuh Premium, Last.fm API butuh Pro, importer ListenBrainz tidak jalan.
+// Konfigurasi di .env: STATSFM_USER (id atau customId dari URL stats.fm/user/<id>)
 
 header('Content-Type: application/json');
 $env = [];
@@ -19,33 +19,49 @@ if (file_exists($cacheFile) && time() - filemtime($cacheFile) < 1800) {
     echo file_get_contents($cacheFile);
     exit;
 }
-if (empty($env['LISTENBRAINZ_USER'])) {
+if (empty($env['STATSFM_USER'])) {
     http_response_code(503);
-    echo json_encode(['error' => 'ListenBrainz belum dikonfigurasi.']);
+    echo json_encode(['error' => 'stats.fm belum dikonfigurasi.']);
     exit;
 }
-$user = urlencode($env['LISTENBRAINZ_USER']);
-$ch = curl_init("https://api.listenbrainz.org/1/user/$user/listens?count=50");
-curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15,
-    CURLOPT_HTTPHEADER => ['User-Agent: neonal.my.id (personal website)']]);
-$data = json_decode(curl_exec($ch), true);
-curl_close($ch);
+$user = urlencode($env['STATSFM_USER']);
+function getJson($url) {
+    $ch = curl_init($url);
+    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15,
+        CURLOPT_HTTPHEADER => ['User-Agent: neonal.my.id (personal website)']]);
+    $data = json_decode(curl_exec($ch), true);
+    curl_close($ch);
+    return $data;
+}
 $albums = []; $seen = [];
-foreach ($data['payload']['listens'] ?? [] as $l) {
-    $m = $l['track_metadata'] ?? [];
-    $album = $m['release_name'] ?? '';
-    $artist = $m['artist_name'] ?? '';
-    if (!$album || isset($seen[$album . '|' . $artist])) continue;
-    $seen[$album . '|' . $artist] = true;
-    $mbid = $m['mbid_mapping']['caa_release_mbid'] ?? ($m['additional_info']['release_mbid'] ?? '');
-    $albums[] = ['album' => $album, 'artist' => $artist,
-        'image' => $mbid ? "https://coverartarchive.org/release/$mbid/front-500" : '',
-        'url' => "https://listenbrainz.org/user/$user/"];
+$top = getJson("https://api.stats.fm/api/v1/users/$user/top/albums?range=weeks&limit=24");
+foreach ($top['items'] ?? [] as $item) {
+    $a = $item['album'] ?? $item;
+    $name = $a['name'] ?? '';
+    $artist = $a['artists'][0]['name'] ?? '';
+    if (!$name || isset($seen[$name . '|' . $artist])) continue;
+    $seen[$name . '|' . $artist] = true;
+    $albums[] = ['album' => $name, 'artist' => $artist, 'image' => $a['image'] ?? '',
+        'url' => "https://stats.fm/user/$user"];
     if (count($albums) >= 12) break;
 }
 if (!$albums) {
+    $recent = getJson("https://api.stats.fm/api/v1/users/$user/streams/recent");
+    foreach ($recent['items'] ?? [] as $item) {
+        $t = $item['track'] ?? $item;
+        $a = $t['albums'][0] ?? [];
+        $name = $a['name'] ?? '';
+        $artist = $t['artists'][0]['name'] ?? '';
+        if (!$name || isset($seen[$name . '|' . $artist])) continue;
+        $seen[$name . '|' . $artist] = true;
+        $albums[] = ['album' => $name, 'artist' => $artist, 'image' => $a['image'] ?? '',
+            'url' => "https://stats.fm/user/$user"];
+        if (count($albums) >= 12) break;
+    }
+}
+if (!$albums) {
     http_response_code(502);
-    echo json_encode(['error' => 'Tidak ada data ListenBrainz.']);
+    echo json_encode(['error' => 'Tidak ada data stats.fm.']);
     exit;
 }
 $out = json_encode($albums);
