@@ -127,18 +127,20 @@ nav {
   display: flex;
   align-items: center;
   gap: 2rem;
-  transition: height 0.35s cubic-bezier(0.22,1,0.36,1), padding 0.35s cubic-bezier(0.22,1,0.36,1), box-shadow 0.35s ease;
+  transition: height 0.35s cubic-bezier(0.22,1,0.36,1), padding 0.35s cubic-bezier(0.22,1,0.36,1), gap 0.35s cubic-bezier(0.22,1,0.36,1), box-shadow 0.35s ease;
 }
 
 nav.scrolled { box-shadow: 0 10px 28px rgba(28, 26, 31, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.8); }
 
 /* Scroll turun: kapsul menyusut jadi menu saja, scroll naik mengembang lagi */
 @media (min-width: 861px) {
-  nav.compact { height: 44px; padding: 0 1.15rem; }
+  nav.compact { height: 44px; padding: 0 1.15rem; gap: 0; }
+  .nav-right { transition: gap 0.35s cubic-bezier(0.22,1,0.36,1); }
+  nav.compact .nav-right { gap: 0; }
   .nav-logo, .sky-toggle { transition: opacity 0.25s ease, max-width 0.35s cubic-bezier(0.22,1,0.36,1), margin 0.35s cubic-bezier(0.22,1,0.36,1); }
   .nav-logo { max-width: 120px; overflow: hidden; white-space: nowrap; }
   .sky-toggle { max-width: 54px; }
-  nav.compact .nav-logo, nav.compact .sky-toggle { opacity: 0; max-width: 0; margin: 0 -1rem; pointer-events: none; border-width: 0; }
+  nav.compact .nav-logo, nav.compact .sky-toggle { opacity: 0; max-width: 0; margin: 0; pointer-events: none; border-width: 0; }
 }
 
 .nav-logo span { color: var(--accent-solid); }
