@@ -346,8 +346,13 @@ const nav      = document.querySelector('nav');
 const navLinks = document.querySelectorAll('.nav-links a');
 const sections = document.querySelectorAll('main section[id]');
 
+let lastScrollY = window.scrollY;
 window.addEventListener('scroll', () => {
   nav.classList.toggle('scrolled', window.scrollY > 40);
+  const dy = window.scrollY - lastScrollY;
+  if (window.scrollY < 140 || dy < -4) nav.classList.remove('compact');
+  else if (dy > 4) nav.classList.add('compact');
+  if (Math.abs(dy) > 4) lastScrollY = window.scrollY;
 
   let current = '';
   sections.forEach(sec => {
@@ -362,6 +367,25 @@ window.addEventListener('scroll', () => {
     a.classList.toggle('active', a.getAttribute('href') === '#' + current);
   });
 }, { passive: true });
+
+// ── SMOOTH SCROLL (Lenis, desktop saja; touch & reduced-motion tetap native) ──
+if (window.Lenis
+    && window.matchMedia('(hover: hover) and (pointer: fine)').matches
+    && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const lenis = new Lenis({ duration: 1.15, smoothWheel: true, syncTouch: false });
+  window.__lenis = lenis;
+  const raf = (time) => { lenis.raf(time); requestAnimationFrame(raf); };
+  requestAnimationFrame(raf);
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', (e) => {
+      const target = document.querySelector(a.getAttribute('href'));
+      if (!target) return;
+      e.preventDefault();
+      lenis.scrollTo(target, { offset: -84 });
+      history.pushState(null, '', a.getAttribute('href'));
+    });
+  });
+}
 
 // ── SELF-HOSTED GUESTBOOK ──
 const API_URL = 'api.php'; // Path ke file PHP

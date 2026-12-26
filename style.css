@@ -18,6 +18,9 @@
 }
 
 html { scroll-behavior: smooth; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+section[id] { scroll-margin-top: 84px; }
 
 body {
   font-family: var(--font-body);
@@ -109,24 +112,36 @@ body.dark .aurora-blob-3 { background: radial-gradient(circle, rgba(119, 129, 14
 /* ── NAV ── */
 nav {
   position: fixed;
-  top: 0; left: 0; right: 0;
+  top: 14px; left: 50%;
+  transform: translateX(-50%);
   z-index: 100;
-  background: rgba(247, 243, 236, 0.88);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--line);
-  padding: 0 2rem;
-  height: 52px;
+  max-width: calc(100vw - 2rem);
+  background: rgba(247, 243, 236, 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(28, 26, 31, 0.14);
+  border-radius: 999px;
+  box-shadow: 0 12px 32px rgba(28, 26, 31, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  padding: 0 1.4rem;
+  height: 54px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  transition: height 0.25s ease, box-shadow 0.25s ease;
+  gap: 2rem;
+  transition: height 0.35s cubic-bezier(0.22,1,0.36,1), padding 0.35s cubic-bezier(0.22,1,0.36,1), box-shadow 0.35s ease;
 }
 
-nav.scrolled {
-  height: 46px;
-  box-shadow: none;
+nav.scrolled { box-shadow: 0 10px 28px rgba(28, 26, 31, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.8); }
+
+/* Scroll turun: kapsul menyusut jadi menu saja, scroll naik mengembang lagi */
+@media (min-width: 861px) {
+  nav.compact { height: 44px; padding: 0 1.15rem; }
+  .nav-logo, .sky-toggle { transition: opacity 0.25s ease, max-width 0.35s cubic-bezier(0.22,1,0.36,1), margin 0.35s cubic-bezier(0.22,1,0.36,1); }
+  .nav-logo { max-width: 120px; overflow: hidden; white-space: nowrap; }
+  .sky-toggle { max-width: 54px; }
+  nav.compact .nav-logo, nav.compact .sky-toggle { opacity: 0; max-width: 0; margin: 0 -1rem; pointer-events: none; border-width: 0; }
 }
+
+.nav-logo span { color: var(--accent-solid); }
 
 .nav-logo {
   font-family: var(--font-display);
@@ -155,10 +170,10 @@ nav.scrolled {
   color: var(--ink-soft);
   text-decoration: none;
   letter-spacing: 0.02em;
-  transition: color 0.18s;
+  transition: color 0.25s ease, text-shadow 0.25s ease;
 }
 
-.nav-links a:hover { color: var(--ink); }
+.nav-links a:hover { color: var(--accent-solid); text-shadow: 0 0 14px rgba(215, 38, 56, 0.55); }
 .nav-links a.active { color: var(--ink); }
 
 .nav-links a.active::after {
@@ -1055,10 +1070,37 @@ footer span { color: var(--accent); }
   .now-grid { grid-template-columns: 1fr; }
 }
 
+@media (max-width: 1024px) and (min-width: 861px) {
+  nav { gap: 1.25rem; padding: 0 1.1rem; }
+  .nav-links { gap: 1.1rem; }
+}
+
+@media (max-width: 860px) {
+  nav { top: 10px; padding: 0 1.1rem; height: 48px; gap: 1rem; }
+  .hamburger { display: none; }
+  .nav-links {
+    position: fixed;
+    left: 50%; bottom: 12px;
+    transform: translateX(-50%);
+    max-width: calc(100vw - 1rem);
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 0.85rem;
+    padding: 0.7rem 1rem;
+    background: rgba(247, 243, 236, 0.78);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(28, 26, 31, 0.14);
+    border-radius: 999px;
+    box-shadow: 0 12px 32px rgba(28, 26, 31, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  }
+  .nav-links::-webkit-scrollbar { display: none; }
+  .nav-links a { font-size: 12px; white-space: nowrap; }
+  body.dark .nav-links { background: rgba(20, 18, 14, 0.78); border-color: rgba(247, 243, 236, 0.16); }
+  body { padding-bottom: 72px; }
+}
+
 @media (max-width: 640px) {
-  nav { padding: 0 1.25rem; }
-  .nav-links { display: none; }
-  .hamburger { display: flex; }
 
   #home { padding-top: 6.5rem; padding-bottom: 3rem; }
   h1.hero-name { font-size: clamp(2.4rem, 11vw, 3.2rem); margin-bottom: 1rem; }
@@ -1395,7 +1437,8 @@ body.dark::before {
     radial-gradient(ellipse 90% 45% at 50% 100%,  rgba(20,20,18,0.96) 0%, transparent 100%);
 }
 
-body.dark nav { background: rgba(20, 18, 14, 0.88); border-bottom-color: #2E3238; }
+body.dark nav { background: rgba(20, 18, 14, 0.72); border-color: rgba(247, 243, 236, 0.16); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(247, 243, 236, 0.14); }
+body.dark .nav-links a:hover { text-shadow: 0 0 14px rgba(255, 122, 134, 0.6); }
 
 body.dark .mobile-menu { background: rgba(20, 18, 14, 0.97); }
 body.dark .mobile-menu ul li a:hover,
